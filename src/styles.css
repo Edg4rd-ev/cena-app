@@ -378,7 +378,9 @@ a { color: inherit; }
 
 .sp-card { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 20px; padding: 16px; border-radius: 24px; background: var(--tile2); }
 .avatars { display: flex; padding-left: 8px; }
-.avatars span { width: 40px; height: 40px; margin-left: -8px; border-radius: 50%; border: 3px solid var(--tile2); display: grid; place-items: center; font-size: 12px; font-weight: 800; color: var(--bg); }
+.avatars span { position: relative; overflow: hidden; width: 40px; height: 40px; margin-left: -8px; border-radius: 50%; border: 3px solid var(--tile2); display: grid; place-items: center; font-size: 12px; font-weight: 800; color: var(--bg); }
+/* foto do artista por cima da inicial (a inicial fica se a imagem não carregar) */
+.avatars span img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .sp-text { font-size: 14px; line-height: 1.45; color: var(--grey2); }
 .sp-actions { display: flex; align-items: center; gap: 6px; }
 .sp-actions .text-btn { margin: 0; }

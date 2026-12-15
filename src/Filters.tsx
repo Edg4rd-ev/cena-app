@@ -162,7 +162,10 @@ export function Filters({ initialTab, prefs, profile, spotifyBusy, spotifyAvaila
                 <>
                   <div className="avatars">
                     {profile.artists.slice(0, 5).map((a, i) => (
-                      <span key={a} title={a} style={{ background: COLORS[i] }}>{a.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()}</span>
+                      <span key={a} title={a} style={{ background: COLORS[i] }}>
+                        {a.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()}
+                        {profile.photos?.[a] && <img src={profile.photos[a]} alt="" loading="lazy" decoding="async" onError={(e) => e.currentTarget.remove()} />}
+                      </span>
                     ))}
                   </div>
                   <span className="sp-text">Lido {ago(profile.updatedAt)}: {profile.artists.slice(0, 3).join(', ')}{profile.artists.length > 3 ? ` e mais ${profile.artists.length - 3}` : ''}.</span>

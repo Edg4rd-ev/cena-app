@@ -257,11 +257,13 @@ export async function createPlaylist(name: string, description: string, uris: st
 
 export interface TasteProfile {
   artists: string[];
+  /** foto de cada artista (só os que vieram dos rankings do Spotify; perfis antigos não têm) */
+  photos?: Record<string, string>;
   tracks: string[];
   updatedAt: number;
 }
 
-interface Artist { name: string }
+interface Artist { name: string; images?: { url: string; width: number | null }[] }
 interface Track { name: string; artists: Artist[] }
 
 /** Lê top artistas/faixas (4 semanas, 6 meses, 1 ano) e as últimas tocadas, e resume num perfil curto. */
@@ -295,5 +297,12 @@ export async function fetchTasteProfile(): Promise<TasteProfile> {
       tracks.push(line);
     }
   }
-  return { artists, tracks: tracks.slice(0, 25), updatedAt: Date.now() };
+  // fotos: a menor com pelo menos 120px (o avatar tem 40px; nítido em tela retina)
+  const photos: Record<string, string> = {};
+  for (const a of [...aShort, ...aMed, ...aLong]) {
+    if (photos[a.name] || !artists.slice(0, 10).includes(a.name)) continue;
+    const url = pickCover(a.images || []);
+    if (url) photos[a.name] = url;
+  }
+  return { artists, photos, tracks: tracks.slice(0, 25), updatedAt: Date.now() };
 }
