@@ -139,8 +139,10 @@ a { color: inherit; }
 }
 .hour-tab-indicator span::before, .hour-tab-indicator span::after {
   content: ''; position: absolute; bottom: 0; width: 14px; height: 14px;
-  background: var(--c); transition: background 0.5s;
+  background: var(--c); transition: background 0.5s, opacity 0.25s;
 }
+/* nas abas das pontas a curva de fora cairia em cima do canto arredondado do card: some */
+.hour-tab-indicator.first span::before, .hour-tab-indicator.last span::after { opacity: 0; }
 .hour-tab-indicator span::before { left: -14px; -webkit-mask: radial-gradient(circle at 0 0, transparent 13.5px, #000 14px); mask: radial-gradient(circle at 0 0, transparent 13.5px, #000 14px); }
 .hour-tab-indicator span::after { right: -14px; -webkit-mask: radial-gradient(circle at 100% 0, transparent 13.5px, #000 14px); mask: radial-gradient(circle at 100% 0, transparent 13.5px, #000 14px); }
 
@@ -183,7 +185,7 @@ a { color: inherit; }
   -webkit-mask: radial-gradient(circle at 0 0, transparent 43.5px, #000 44px);
   mask: radial-gradient(circle at 0 0, transparent 43.5px, #000 44px);
 }
-.build-steps { position: absolute; z-index: 2; top: 54px; right: 0; width: 76px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.build-steps { position: absolute; z-index: 2; top: 14px; right: 0; width: 76px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .step-btn { position: relative; width: 52px; height: 52px; border-radius: 18px; display: grid; place-items: center; color: var(--grey); transition: color 0.3s, background 0.3s; }
 .step-btn.done { color: var(--text); }
 .step-btn.cur { color: var(--mint); background: rgba(134, 239, 198, 0.14); }
@@ -472,3 +474,5 @@ a { color: inherit; }
 
 /* capa do álbum (vem do Spotify quando a trilha é exportada) */
 .track-cover { flex: none; width: 44px; height: 44px; border-radius: 10px; object-fit: cover; background: var(--tile); }
+.toast.leave { animation: toast-out 0.3s ease forwards; }
+@keyframes toast-out { to { opacity: 0; transform: translate(-50%, 12px); } }

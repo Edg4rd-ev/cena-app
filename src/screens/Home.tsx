@@ -30,7 +30,7 @@ export function Home({ library, onOpen, onNew, onDescribe, onSurprise, onFilters
 
       <div className="hour-tabs" role="tablist" aria-label="Filtrar por hora" style={{ '--i': idx, '--c': cur.top } as CSSProperties}>
         <div className="hour-tabs-track">
-          <div className="hour-tab-indicator" aria-hidden="true"><span /></div>
+          <div className={`hour-tab-indicator${idx === 0 ? ' first' : idx === HOUR_TABS.length - 1 ? ' last' : ''}`} aria-hidden="true"><span /></div>
           {HOUR_TABS.map((t) => {
             const items = inTab(t.id);
             const on = t.id === cur.id;

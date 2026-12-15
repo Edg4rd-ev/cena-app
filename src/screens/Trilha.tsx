@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { Trilha as TrilhaT } from '../lib/library';
 import { AXES, LABEL } from '../scene/axes';
 import { RiveScene } from '../scene/RiveScene';
@@ -43,6 +43,21 @@ const TRACK_COLORS = ['#86efc6', '#f7d774', '#f08a8a', '#b7aef0', '#9fd3f0'];
 export function Trilha({ trilha, loading, failed, exp, onBack, onExport, onRegenerate, onEditScene, onFilters, onDelete, onLike }: Props) {
   const [tab, setTab] = useState<'faixas' | 'cena'>('faixas');
   const [menu, setMenu] = useState(false);
+  // aviso "Criada": aparece só quando a exportação termina agora, fica 2 s e some com fade
+  const [toast, setToast] = useState<'off' | 'on' | 'leaving'>('off');
+  const lastStatus = useRef(exp.status);
+  useEffect(() => {
+    const was = lastStatus.current;
+    lastStatus.current = exp.status;
+    if (exp.status !== 'done' || was === 'done') return;
+    setToast('on');
+    const fade = setTimeout(() => setToast('leaving'), 2000);
+    const off = setTimeout(() => setToast('off'), 2300);
+    return () => {
+      clearTimeout(fade);
+      clearTimeout(off);
+    };
+  }, [exp.status]);
   const busy = exp.status === 'resolving' || exp.status === 'creating';
   const saved = trilha.spotify;
   const doneUrl = exp.status === 'done' ? exp.url : saved?.url;
@@ -132,8 +147,8 @@ export function Trilha({ trilha, loading, failed, exp, onBack, onExport, onRegen
         )}
       </div>
 
-      {exp.status === 'done' && (
-        <div className="toast enter" role="status">
+      {exp.status === 'done' && toast !== 'off' && (
+        <div className={toast === 'leaving' ? 'toast leave' : 'toast enter'} role="status">
           <Icon d={I.check} size={20} stroke={2.6} style={{ color: '#1f9e6f' }} />
           <span>Criada · {exp.found} de {exp.total} faixas</span>
           <a href={exp.url} target="_blank" rel="noreferrer">Abrir</a>
