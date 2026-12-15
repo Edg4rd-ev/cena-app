@@ -78,7 +78,7 @@ app.post('/api/curate', async (req, res, next) => {
 });
 
 // Áudio do microfone -> texto (Whisper no Groq, nível gratuito)
-app.post('/api/transcribe', express.raw({ type: ['audio/*', 'video/webm'], limit: '10mb' }), async (req, res, next) => {
+app.post('/api/transcribe', express.raw({ type: ['audio/*', 'video/webm'], limit: '4mb' }), async (req, res, next) => {
   try {
     const key = process.env.GROQ_API_KEY;
     if (!key) throw new LlmError('GROQ_API_KEY não configurada no .env', 500);
@@ -116,11 +116,17 @@ if (existsSync(dist)) {
 
 // eslint-disable-next-line no-unused-vars
 app.use((err, _req, res, _next) => {
+  if (err.type === 'entity.too.large') return res.status(413).json({ error: 'Áudio longo demais: grave um trecho mais curto.' });
   const status = err instanceof LlmError ? err.status : 500;
   console.error('[api]', err.message);
   res.status(status).json({ error: err.message || 'Erro inesperado' });
 });
 
-const port = Number(process.env.PORT || 8787);
-const host = process.env.HOST || '127.0.0.1';
-app.listen(port, host, () => console.log(`API em http://${host}:${port}`));
+// Na Vercel o app vira uma função (api/index.js) e não abre porta própria
+export default app;
+
+if (!process.env.VERCEL) {
+  const port = Number(process.env.PORT || 8787);
+  const host = process.env.HOST || '127.0.0.1';
+  app.listen(port, host, () => console.log(`API em http://${host}:${port}`));
+}

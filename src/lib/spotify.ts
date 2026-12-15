@@ -3,7 +3,22 @@
 // /search aceita no máximo limit=10.
 
 const CLIENT_ID = import.meta.env.VITE_SPOTIFY_CLIENT_ID as string | undefined;
-const REDIRECT_URI = (import.meta.env.VITE_SPOTIFY_REDIRECT_URI as string | undefined) || `${location.origin}/callback`;
+/**
+ * Para onde o Spotify devolve depois do login. O valor do .env só vale no mesmo domínio em que o
+ * app está aberto: assim um VITE_SPOTIFY_REDIRECT_URI local (127.0.0.1) copiado para o deploy não
+ * manda o usuário de volta para o computador de quem desenvolve. Fora disso: <domínio atual>/callback.
+ * O endereço usado tem que estar cadastrado em Redirect URIs no dashboard do Spotify.
+ */
+const REDIRECT_URI = (() => {
+  const fallback = `${location.origin}/callback`;
+  const configured = import.meta.env.VITE_SPOTIFY_REDIRECT_URI as string | undefined;
+  if (!configured) return fallback;
+  try {
+    return new URL(configured).origin === location.origin ? configured : fallback;
+  } catch {
+    return fallback;
+  }
+})();
 const SCOPES = 'playlist-modify-private playlist-modify-public user-top-read user-read-recently-played';
 const TASTE_SCOPES = ['user-top-read', 'user-read-recently-played'];
 const API = 'https://api.spotify.com/v1';
