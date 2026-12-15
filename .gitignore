@@ -1,0 +1,13 @@
+node_modules/
+dist/
+dev-dist/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.vercel/
+*.log
+
+# saídas do gerador da cena em Rive (o rive/cena/scene.rml e o public/cena.riv ficam)
+rive/art/
+rive/cena/build/
