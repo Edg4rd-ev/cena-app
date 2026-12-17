@@ -105,7 +105,6 @@ export function Build({ initialScene, initialExtras = '', initialMode, onBack, o
       <button className="float-btn build-back" aria-label="Voltar para suas trilhas" onClick={onBack}><Icon d={I.back} size={18} stroke={2.6} /></button>
 
       <div className="build-side" aria-hidden="true" />
-      <div className="build-fillet" aria-hidden="true" />
       <nav className="build-steps" aria-label="Etapas da cena">
         {AXES.map((a, i) => {
           const chosen = picks[a.key];
