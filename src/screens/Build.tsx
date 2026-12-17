@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AXES, LABEL, rollPair, type AxisKey, type Scene } from '../scene/axes';
-import { RiveScene } from '../scene/RiveScene';
+import { Scene as SceneView } from '../scene/Scene';
 import { ICON, OPTION_COLORS } from '../scene/palette';
 import { parseScene, transcribe } from '../lib/api';
 import { useRecorder } from '../lib/useRecorder';
@@ -101,7 +101,7 @@ export function Build({ initialScene, initialExtras = '', initialMode, onBack, o
 
   return (
     <div className="screen build">
-      <div className="build-stage"><RiveScene scene={picks} /></div>
+      <div className="build-stage"><SceneView scene={picks} /></div>
       <button className="float-btn build-back" aria-label="Voltar para suas trilhas" onClick={onBack}><Icon d={I.back} size={18} stroke={2.6} /></button>
 
       <div className="build-side" aria-hidden="true" />

@@ -528,3 +528,13 @@ a { color: inherit; }
 .onb-lang b { font-size: 14px; color: var(--text); }
 .onb-lang.on { color: var(--mint); }
 @media (prefers-reduced-motion: reduce) { .onb-dots i, .onb-opt, .onb-lang { transition: none; } }
+
+/* ---------- cena em pixel art ---------- */
+.pixel-scene { position: relative; width: 100%; height: 100%; overflow: hidden; background: #14131c; }
+.pixel-scene > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+.px-base { filter: saturate(var(--sat, 1)); transition: filter 0.9s ease; }
+.px-in { animation: px-in 0.9s ease both; }
+@keyframes px-in { from { opacity: 0; } }
+.px-grade { mix-blend-mode: soft-light; transition: background-color 0.9s ease, opacity 0.9s ease; pointer-events: none; }
+.px-glow { mix-blend-mode: screen; }
+@media (prefers-reduced-motion: reduce) { .px-in { animation: none; } }

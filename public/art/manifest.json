@@ -1,0 +1,56 @@
+{
+  "size": [
+    200,
+    216
+  ],
+  "complete": false,
+  "images": {
+    "estrada-por": "/art/estrada-por.png?v=6407bfbc"
+  },
+  "hotspots": {
+    "estrada-por": {
+      "horizon": 128,
+      "sky": [
+        [
+          0,
+          0
+        ],
+        [
+          200,
+          0
+        ],
+        [
+          200,
+          128
+        ],
+        [
+          0,
+          128
+        ]
+      ],
+      "lights": [
+        {
+          "x": 86,
+          "y": 174,
+          "r": 7,
+          "color": "#ff4d5e",
+          "flicker": false
+        },
+        {
+          "x": 117,
+          "y": 174,
+          "r": 7,
+          "color": "#ff4d5e",
+          "flicker": false
+        },
+        {
+          "x": 138,
+          "y": 116,
+          "r": 22,
+          "color": "#ffd58e",
+          "flicker": false
+        }
+      ]
+    }
+  }
+}

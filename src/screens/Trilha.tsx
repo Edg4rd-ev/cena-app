@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { Trilha as TrilhaT } from '../lib/library';
 import { AXES, LABEL } from '../scene/axes';
-import { RiveScene } from '../scene/RiveScene';
+import { Scene as SceneView } from '../scene/Scene';
 import { ICON, OPTION_COLORS } from '../scene/palette';
 import { I, Icon, NotchBar } from '../ui';
 
@@ -65,7 +65,7 @@ export function Trilha({ trilha, loading, failed, exp, onBack, onExport, onRegen
 
   return (
     <div className="screen trilha">
-      <div className="trilha-cover"><RiveScene scene={trilha.scene} label={`Capa da cena: ${AXES.map((a) => trilha.scene[a.key] && LABEL[trilha.scene[a.key]!]).filter(Boolean).join(', ') || 'cena livre'}`} /></div>
+      <div className="trilha-cover"><SceneView scene={trilha.scene} label={`Capa da cena: ${AXES.map((a) => trilha.scene[a.key] && LABEL[trilha.scene[a.key]!]).filter(Boolean).join(', ') || 'cena livre'}`} /></div>
       <div className="trilha-top">
         <button className="float-btn" aria-label="Voltar para suas trilhas" onClick={onBack}><Icon d={I.back} size={18} stroke={2.6} /></button>
         <button className="float-btn" aria-label="Mais opções" aria-expanded={menu} onClick={() => setMenu((m) => !m)}><Icon d={I.more} size={20} fill="currentColor" stroke={0} /></button>
