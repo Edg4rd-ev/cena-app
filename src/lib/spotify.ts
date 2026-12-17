@@ -45,6 +45,9 @@ export interface FoundTrack {
 
 export const spotifyConfigured = Boolean(CLIENT_ID);
 
+/** 403: em modo de desenvolvimento a conta não está entre as liberadas no dashboard do app. */
+export class SpotifyForbidden extends Error {}
+
 function b64url(bytes: ArrayBuffer | Uint8Array): string {
   const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
   let s = '';
@@ -188,7 +191,8 @@ async function sp<T>(path: string, init: RequestInit = {}, retry = 2): Promise<T
     throw new Error('NOT_LOGGED_IN');
   }
   if (res.status === 403) {
-    throw new Error('O Spotify recusou (403). Em modo dev, sua conta precisa ser Premium e estar na lista de usuários do app no dashboard.');
+    // Modo de desenvolvimento: só o dono + até 5 contas cadastradas em User Management no dashboard.
+    throw new SpotifyForbidden('O Spotify recusou esta conta (403). O Cena ainda está em teste no Spotify e só funciona para contas liberadas pelo dono do app: peça para ser adicionado.');
   }
   if (!res.ok) throw new Error(`Spotify ${res.status} em ${path.split('?')[0]}`);
   return (res.status === 204 ? undefined : await res.json()) as T;

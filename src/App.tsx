@@ -8,6 +8,7 @@ import { Home } from './screens/Home';
 import { Build, randomScene, type BuildMode } from './screens/Build';
 import { Trilha, type ExportState } from './screens/Trilha';
 import { Filters, type FilterTab } from './Filters';
+import { Onboarding, type OnbSpotify, type OnbStep } from './screens/Onboarding';
 
 type View =
   | { name: 'home' }
@@ -16,6 +17,13 @@ type View =
 
 const PENDING_KEY = 'cena.pending';
 const AFTER_LOGIN_KEY = 'cena.afterLogin';
+
+/** Primeiro acesso: aparece enquanto a pessoa não respondeu as perguntas de gosto. */
+function initialOnboarding(): { step: OnbStep; sp: OnbSpotify } | null {
+  if (loadPrefs() !== null) return null;
+  const back = location.pathname === '/callback' && sessionStorage.getItem(AFTER_LOGIN_KEY) === 'onboarding';
+  return back ? { step: 'spotify', sp: 'lendo' } : { step: 'boas', sp: 'pedir' };
+}
 
 export default function App() {
   const [library, setLibrary] = useState<TrilhaT[]>(loadLibrary);
@@ -28,7 +36,8 @@ export default function App() {
   const [prefs, setPrefs] = useState<TastePrefs | null>(loadPrefs);
   const [profile, setProfile] = useState(loadProfile);
   const [tasteBusy, setTasteBusy] = useState(false);
-  const [filters, setFilters] = useState<FilterTab | null>(() => (loadPrefs() === null ? 'desc' : null));
+  const [filters, setFilters] = useState<FilterTab | null>(null);
+  const [onb, setOnb] = useState(initialOnboarding);
   const autoExport = useRef(false);
 
   const go = (v: View) => {
@@ -67,6 +76,36 @@ export default function App() {
     sessionStorage.setItem(AFTER_LOGIN_KEY, 'taste');
     await spotify.login();
   }, [refreshProfile]);
+
+  const connectFromOnboarding = useCallback(async () => {
+    setError(null);
+    sessionStorage.setItem(AFTER_LOGIN_KEY, 'onboarding');
+    try {
+      await spotify.login();
+    } catch (e) {
+      sessionStorage.removeItem(AFTER_LOGIN_KEY);
+      setError((e as Error).message);
+    }
+  }, []);
+
+  /** Volta do login no primeiro acesso: lê o gosto; um 403 aqui quer dizer conta não liberada. */
+  const finishOnboardingLogin = useCallback(async (ok: boolean) => {
+    if (!ok) return setOnb((o) => o && { ...o, sp: 'pedir' });
+    try {
+      const p = await spotify.fetchTasteProfile();
+      saveProfile(p);
+      setProfile(p);
+      setOnb((o) => o && { ...o, sp: 'ok' });
+    } catch (e) {
+      if (e instanceof spotify.SpotifyForbidden) {
+        spotify.logout();
+        return setOnb((o) => o && { ...o, sp: 'bloq' });
+      }
+      setOnb((o) => o && { ...o, sp: 'pedir' });
+      const msg = (e as Error).message;
+      setError(msg === 'NOT_LOGGED_IN' ? 'O login no Spotify não completou. Tente de novo.' : msg);
+    }
+  }, []);
 
   useEffect(() => {
     const p = loadProfile();
@@ -138,6 +177,17 @@ export default function App() {
   useEffect(() => {
     if (location.pathname !== '/callback') return;
     (async () => {
+      if (sessionStorage.getItem(AFTER_LOGIN_KEY) === 'onboarding') {
+        sessionStorage.removeItem(AFTER_LOGIN_KEY);
+        let ok = false;
+        try {
+          ok = await spotify.handleCallback();
+        } catch (e) {
+          setError((e as Error).message);
+        }
+        finishOnboardingLogin(ok);
+        return;
+      }
       try {
         const ok = await spotify.handleCallback();
         if (sessionStorage.getItem(AFTER_LOGIN_KEY) === 'taste') {
@@ -159,9 +209,31 @@ export default function App() {
         setError((e as Error).message);
       }
     })();
-  }, [exportToSpotify, refreshProfile]);
+  }, [exportToSpotify, refreshProfile, finishOnboardingLogin]);
 
   const current = view.name === 'trilha' ? library.find((t) => t.id === view.id) || (draft?.id === view.id ? draft : null) : null;
+
+  if (onb) {
+    return (
+      <div className="app">
+        <Onboarding
+          step={onb.step}
+          sp={onb.sp}
+          spotifyAvailable={spotify.spotifyConfigured}
+          profile={profile}
+          onStep={(step) => { setOnb({ ...onb, step }); window.scrollTo(0, 0); }}
+          onConnect={connectFromOnboarding}
+          onFinish={(p) => { savePrefs(p); setPrefs(p); setOnb(null); openBuild('escolher'); }}
+        />
+        {error && (
+          <div className="toast err top enter" role="alert">
+            <span>{error}</span>
+            <button className="toast-x" aria-label="Fechar aviso" onClick={() => setError(null)}>×</button>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="app">
